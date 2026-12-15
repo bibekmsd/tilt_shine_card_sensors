@@ -1,0 +1,7 @@
+## 0.1.0
+
+* First release.
+* `SensorTilt` widget and `SensorTiltDriver`: drive a `TiltShineCard` from
+  the accelerometer (orientation mode) or gyroscope (motion mode).
+* Smoothing, range, inversion, calibration, touch hand-off, and pausing in
+  the background.
