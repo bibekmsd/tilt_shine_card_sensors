@@ -1,18 +1,17 @@
 name: tilt_shine_card_sensors
-description: >-
-  Gyroscope and accelerometer companion for tilt_shine_card. Tilt your cards
-  by moving the phone, with smoothing, calibration and touch hand-off.
+description: "Gyroscope and accelerometer companion for tilt_shine_card: tilt cards by moving the phone, with smoothing, calibration and touch hand-off."
 version: 0.1.0
-# Remove `publish_to` once tilt_shine_card is on pub.dev and the git
-# dependency below is replaced with `tilt_shine_card: ^0.1.0`.
-publish_to: none
-homepage: https://github.com/bibekmsd/tilt_shine_card_sensors
 repository: https://github.com/bibekmsd/tilt_shine_card_sensors
+issue_tracker: https://github.com/bibekmsd/tilt_shine_card_sensors/issues
 topics:
   - sensors
   - gyroscope
   - animation
   - card
+
+screenshots:
+  - description: "A card tilting as the phone moves (orientation mode)."
+    path: screenshots/phone_tilt.webp
 
 environment:
   sdk: ^3.8.0
@@ -22,12 +21,7 @@ dependencies:
   flutter:
     sdk: flutter
   sensors_plus: ^7.1.1
-  # Switch to `tilt_shine_card: ^0.1.0` once the core package is on pub.dev
-  # (pub.dev does not accept git dependencies).
-  tilt_shine_card:
-    git:
-      url: https://github.com/bibekmsd/tilt_shine_card.git
-      ref: main
+  tilt_shine_card: ^0.1.0
 
 dev_dependencies:
   flutter_test:

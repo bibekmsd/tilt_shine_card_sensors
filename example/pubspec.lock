@@ -232,11 +232,9 @@ packages:
   tilt_shine_card:
     dependency: "direct main"
     description:
-      path: "."
-      ref: main
-      resolved-ref: aab2f2c953a54ae12879d023b3d137347a38e7fc
-      url: "https://github.com/bibekmsd/tilt_shine_card.git"
-    source: git
+      path: "../../tilt_shine_card"
+      relative: true
+    source: path
     version: "0.1.0"
   tilt_shine_card_sensors:
     dependency: "direct main"
@@ -263,4 +261,4 @@ packages:
     version: "15.4.0"
 sdks:
   dart: ">=3.12.2 <4.0.0"
-  flutter: ">=3.32.0"
+  flutter: ">=3.19.0"

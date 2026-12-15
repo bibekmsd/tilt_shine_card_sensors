@@ -129,6 +129,62 @@ void main() {
     await sensor.close();
   });
 
+  test('landscape readings are remapped to screen axes', () async {
+    final controller = TiltShineController();
+    final sensor = StreamController<SensorSample>();
+    final driver = SensorTiltDriver(
+      controller: controller,
+      config: const SensorTiltConfig(range: 20, smoothing: 1),
+      accelerometer: sensor.stream,
+    )..screenOrientation = Orientation.landscape;
+    driver.start();
+
+    // Phone turned counter-clockwise: its right edge (+x) points up, so
+    // gravity reads mostly +x. Neutral first, then lower the screen's right
+    // side, which is the device's bottom edge (-y).
+    SensorSample landscape({double screenRollDeg = 0}) {
+      final r = screenRollDeg * math.pi / 180;
+      const lean = 40 * math.pi / 180;
+      return SensorSample(
+        _g * math.sin(lean) * math.cos(r),
+        _g * math.sin(r),
+        _g * math.cos(lean) * math.cos(r),
+        _t0,
+      );
+    }
+
+    sensor.add(landscape());
+    await _flush();
+    expect(controller.tilt, Offset.zero);
+    sensor.add(landscape(screenRollDeg: 10));
+    await _flush();
+    expect(controller.tilt.dx, closeTo(0.5, 0.03));
+    expect(controller.tilt.dy.abs(), lessThan(0.05));
+
+    driver.dispose();
+    await sensor.close();
+  });
+
+  test('naturally landscape devices are not remapped', () async {
+    final controller = TiltShineController();
+    final sensor = StreamController<SensorSample>();
+    final driver = SensorTiltDriver(
+      controller: controller,
+      config: const SensorTiltConfig(range: 20, smoothing: 1),
+      accelerometer: sensor.stream,
+    )..screenOrientation = Orientation.landscape;
+    driver.start();
+
+    // A tablet held upright in its own frame: gravity mostly along +y.
+    sensor.add(_gravity(pitchDeg: 50));
+    sensor.add(_gravity(pitchDeg: 50, rollDeg: 10));
+    await _flush();
+    expect(controller.tilt.dx, closeTo(0.5, 0.03));
+
+    driver.dispose();
+    await sensor.close();
+  });
+
   test('frozen controllers are left alone', () async {
     final controller = TiltShineController()..freeze();
     final sensor = StreamController<SensorSample>();

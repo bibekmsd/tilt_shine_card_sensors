@@ -33,10 +33,7 @@ dependencies:
 
   tilt_shine_card_sensors:
     path: ../
-  tilt_shine_card:
-    git:
-      url: https://github.com/bibekmsd/tilt_shine_card.git
-      ref: main
+  tilt_shine_card: ^0.1.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

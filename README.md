@@ -4,8 +4,18 @@ Gyroscope and accelerometer companion for
 [`tilt_shine_card`](https://github.com/bibekmsd/tilt_shine_card). Tilt your
 cards by moving the phone.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/bibekmsd/tilt_shine_card_sensors/main/screenshots/phone_tilt.webp" width="300" alt="A card tilting as the phone moves (orientation mode).">
+</p>
+
 This is a separate package so the core stays dependency-free: only apps that
 want motion control pull in `sensors_plus`.
+
+## Install
+
+```sh
+flutter pub add tilt_shine_card tilt_shine_card_sensors
+```
 
 ## Usage
 
@@ -59,6 +69,10 @@ SensorTilt(
 - **Touch hand-off:** while the user touches or hovers the card, sensors pause
   and the touch tilt takes over.
 - **Lifecycle:** sensors stop while the app is in the background.
+- **Screen rotation:** with `autoRotate` (on by default) the axes follow the
+  screen in landscape, on phones and on tablets whose natural orientation is
+  landscape. Which way the phone is turned is read from gravity in
+  orientation mode; motion mode uses the device's natural axes.
 - **Unsupported platforms** (desktop, most browsers) report through `onError`
   and leave the card alone.
 
@@ -81,3 +95,11 @@ Accelerometer and gyroscope need no permissions on Android or iOS. See
 cd example
 flutter run   # on a real phone; simulators have no motion sensors
 ```
+
+Tested with simulated sensor readings; please report how it feels on your
+devices.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Issues:
+[GitHub](https://github.com/bibekmsd/tilt_shine_card_sensors/issues).

@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      core-from-pub:
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    name: Test (Flutter ${{ matrix.flutter }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Lowest supported version (pubspec: flutter >=3.32.0) and latest.
+        flutter: ['3.32.0', 'stable']
+    steps:
+      - uses: actions/checkout@v4
+      # Until tilt_shine_card is on pub.dev, test against the core's main
+      # branch through a local override. Release checks use pub.dev.
+      - name: Check out core
+        if: ${{ !inputs.core-from-pub }}
+        uses: actions/checkout@v4
+        with:
+          repository: bibekmsd/tilt_shine_card
+          path: core
+      - name: Use core checkout
+        if: ${{ !inputs.core-from-pub }}
+        run: |
+          printf 'dependency_overrides:\n  tilt_shine_card:\n    path: core\n' > pubspec_overrides.yaml
+          printf 'dependency_overrides:\n  tilt_shine_card:\n    path: ../core\n  tilt_shine_card_sensors:\n    path: ../\n' > example/pubspec_overrides.yaml
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Format
+        if: matrix.flutter == 'stable'
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
+      - run: flutter analyze --fatal-infos --fatal-warnings lib test
+      - run: flutter test
+      - name: Example
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter analyze --fatal-warnings
+          flutter test
+      - name: Publish dry run
+        if: matrix.flutter == 'stable' && inputs.core-from-pub
+        run: flutter pub publish --dry-run

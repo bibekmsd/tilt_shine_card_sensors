@@ -89,12 +89,26 @@ class _SensorTiltState extends State<SensorTilt> with WidgetsBindingObserver {
         oldWidget.gyroscope != widget.gyroscope) {
       _driver.dispose();
       _driver = _createDriver();
+      _syncOrientation();
       if (widget.enabled) _driver.start();
       return;
     }
     _driver.config = widget.config;
+    _syncOrientation();
     if (widget.enabled && !_driver.isRunning) _driver.start();
     if (!widget.enabled && _driver.isRunning) _driver.stop();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncOrientation();
+  }
+
+  void _syncOrientation() {
+    _driver.screenOrientation = widget.config.autoRotate
+        ? (MediaQuery.maybeOrientationOf(context) ?? Orientation.portrait)
+        : Orientation.portrait;
   }
 
   @override

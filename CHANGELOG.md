@@ -5,3 +5,5 @@
   the accelerometer (orientation mode) or gyroscope (motion mode).
 * Smoothing, range, inversion, calibration, touch hand-off, and pausing in
   the background.
+* Follows screen rotation (`autoRotate`), including tablets whose natural
+  orientation is landscape.

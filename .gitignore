@@ -26,3 +26,6 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 build/
 .env*
+
+# Local sibling development (see pubspec_overrides.yaml)
+pubspec_overrides.yaml

@@ -25,6 +25,7 @@ class SensorTiltConfig {
     this.invertY = false,
     this.pauseWhileInteracting = true,
     this.samplingPeriod = const Duration(milliseconds: 20),
+    this.autoRotate = true,
   }) : assert(range > 0),
        assert(smoothing > 0 && smoothing <= 1),
        assert(motionDecay >= 0);
@@ -56,6 +57,12 @@ class SensorTiltConfig {
   /// How often the platform should deliver readings.
   final Duration samplingPeriod;
 
+  /// Whether [SensorTilt] follows the screen orientation. Sensor axes are
+  /// fixed to the device, so in landscape they are remapped to the screen
+  /// and the neutral position is re-calibrated. Turn off if your app is
+  /// locked to portrait or you remap axes yourself.
+  final bool autoRotate;
+
   /// Returns a copy with the given fields replaced.
   SensorTiltConfig copyWith({
     SensorTiltMode? mode,
@@ -66,6 +73,7 @@ class SensorTiltConfig {
     bool? invertY,
     bool? pauseWhileInteracting,
     Duration? samplingPeriod,
+    bool? autoRotate,
   }) {
     return SensorTiltConfig(
       mode: mode ?? this.mode,
@@ -77,6 +85,7 @@ class SensorTiltConfig {
       pauseWhileInteracting:
           pauseWhileInteracting ?? this.pauseWhileInteracting,
       samplingPeriod: samplingPeriod ?? this.samplingPeriod,
+      autoRotate: autoRotate ?? this.autoRotate,
     );
   }
 
@@ -90,7 +99,8 @@ class SensorTiltConfig {
       other.invertX == invertX &&
       other.invertY == invertY &&
       other.pauseWhileInteracting == pauseWhileInteracting &&
-      other.samplingPeriod == samplingPeriod;
+      other.samplingPeriod == samplingPeriod &&
+      other.autoRotate == autoRotate;
 
   @override
   int get hashCode => Object.hash(
@@ -102,5 +112,6 @@ class SensorTiltConfig {
     invertY,
     pauseWhileInteracting,
     samplingPeriod,
+    autoRotate,
   );
 }
