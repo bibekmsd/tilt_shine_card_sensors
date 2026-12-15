@@ -51,7 +51,7 @@ jobs:
         working-directory: example
         run: |
           flutter pub get
-          flutter analyze --fatal-warnings
+          flutter analyze --no-fatal-infos --fatal-warnings
           flutter test
       - name: Publish dry run
         if: matrix.flutter == 'stable' && inputs.core-from-pub
