@@ -43,7 +43,9 @@ jobs:
       - name: Format
         if: matrix.flutter == 'stable'
         run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
-      - run: flutter analyze --fatal-infos --fatal-warnings lib test
+      # Infos are fatal for the published library only (see the core's CI).
+      - run: flutter analyze --fatal-infos --fatal-warnings lib
+      - run: flutter analyze --no-fatal-infos --fatal-warnings lib test
       - run: flutter test
       - name: Example
         working-directory: example
