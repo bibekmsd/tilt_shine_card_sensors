@@ -232,9 +232,10 @@ packages:
   tilt_shine_card:
     dependency: "direct main"
     description:
-      path: "../../tilt_shine_card"
-      relative: true
-    source: path
+      name: tilt_shine_card
+      sha256: "305d114763d4d9b84e5cd5a570163073cf885e8d102a1745321c9b4a3d4a11d0"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.1.0"
   tilt_shine_card_sensors:
     dependency: "direct main"
@@ -261,4 +262,4 @@ packages:
     version: "15.4.0"
 sdks:
   dart: ">=3.10.0-0 <4.0.0"
-  flutter: ">=3.19.0"
+  flutter: ">=3.32.0"
