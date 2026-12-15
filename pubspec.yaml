@@ -1,11 +1,12 @@
 name: tilt_shine_card_sensors
-description: "Gyroscope and accelerometer companion for tilt_shine_card: tilt cards by moving the phone, with smoothing, calibration and touch hand-off."
-version: 0.1.0
+description: "Gyroscope and accelerometer tilt for tilt_shine_card: move the phone to tilt 3D Flutter cards, with smoothing, calibration and touch hand-off."
+version: 0.1.1
 repository: https://github.com/bibekmsd/tilt_shine_card_sensors
 issue_tracker: https://github.com/bibekmsd/tilt_shine_card_sensors/issues
 topics:
   - sensors
   - gyroscope
+  - accelerometer
   - animation
   - card
 

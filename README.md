@@ -7,7 +7,8 @@
 
 Gyroscope and accelerometer companion for
 [`tilt_shine_card`](https://pub.dev/packages/tilt_shine_card). Tilt your
-cards by moving the phone.
+cards by moving the phone: a gyroscope or accelerometer driven 3D tilt with
+holographic and metallic shine, like a real card in your hand.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/bibekmsd/tilt_shine_card_sensors/main/screenshots/phone_tilt.webp" width="300" alt="A card tilting as the phone moves (orientation mode).">
