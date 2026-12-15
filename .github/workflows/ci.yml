@@ -55,4 +55,8 @@ jobs:
           flutter test
       - name: Publish dry run
         if: matrix.flutter == 'stable' && inputs.core-from-pub
-        run: flutter pub publish --dry-run
+        # Earlier steps can rewrite example lock files; check what is committed.
+        run: |
+          git status --short
+          git checkout -- .
+          flutter pub publish --dry-run
