@@ -29,3 +29,6 @@ build/
 
 # Local sibling development (see pubspec_overrides.yaml)
 pubspec_overrides.yaml
+
+# CI checkout of tilt_shine_card (see .github/workflows/ci.yml)
+/core/

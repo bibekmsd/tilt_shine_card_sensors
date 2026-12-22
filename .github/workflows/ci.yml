@@ -21,8 +21,10 @@ jobs:
         flutter: ['3.32.0', 'stable']
     steps:
       - uses: actions/checkout@v4
-      # Until tilt_shine_card is on pub.dev, test against the core's main
-      # branch through a local override. Release checks use pub.dev.
+      # Test against the core's main branch through a local override: this
+      # package uses core API that is not released yet. Release checks
+      # (publish.yml) set core-from-pub and use pub.dev. The checkout is in
+      # .gitignore, so it stays out of the published archive.
       - name: Check out core
         if: ${{ !inputs.core-from-pub }}
         uses: actions/checkout@v4
@@ -54,7 +56,9 @@ jobs:
           flutter analyze --no-fatal-infos --fatal-warnings
           flutter test
       - name: Publish dry run
-        if: matrix.flutter == 'stable' && inputs.core-from-pub
+        if: matrix.flutter == 'stable'
+        # Runs on every push and pull request. With the core override, pub
+        # adds a hint about it, which does not fail the step.
         # Earlier steps can rewrite example lock files; check what is committed.
         run: |
           git status --short
