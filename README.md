@@ -113,12 +113,21 @@ driver.dispose();
 
 ## Platform setup
 
-**Android and iOS:** reading the accelerometer and gyroscope needs no
-permission. iOS asks for an `NSMotionUsageDescription` in `Info.plist` only
-for other motion data, such as motion activity or the barometer, which this
-package does not read. Add one if your app reads those through
-`sensors_plus` or another plugin. See
-[`sensors_plus`](https://pub.dev/packages/sensors_plus) for details.
+**Android:** no permission is needed.
+
+**iOS:** reading the accelerometer and gyroscope through Core Motion does
+not show a permission prompt. But `sensors_plus`, which this package uses,
+also supports the barometer, and its documentation lists
+`NSMotionUsageDescription` as required. Without it, App Store Connect can
+reject the build (`ITMS-90683`, missing purpose string). Add it to
+`ios/Runner/Info.plist`:
+
+```xml
+<key>NSMotionUsageDescription</key>
+<string>Motion data tilts the cards as you move your phone.</string>
+```
+
+See [`sensors_plus`](https://pub.dev/packages/sensors_plus) for details.
 
 **Web:** motion sensors only work on HTTPS pages, and most desktop browsers
 have none. Safari on iOS and iPadOS also sends no readings until the page

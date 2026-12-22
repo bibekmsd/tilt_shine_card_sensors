@@ -4,8 +4,9 @@ Needs the next `tilt_shine_card` release, for `TiltSource`.
 
 * **Breaking:** tilt is sent with `TiltSource.sensor`, so the card's
   `TiltConfig.axis`, `invert`, reduce-motion setting and freezing apply.
-  Sensor tilt for a controller without a card is dropped; read
-  `SensorTiltDriver.tilt` instead.
+  Sensor tilt for a controller without a card is dropped, so code that
+  uses `SensorTiltDriver` without a card should read `driver.tilt`
+  instead of `controller.tilt`.
 * **Breaking:** the neutral position is the average of the first
   `calibrationSamples` readings (default 5) instead of the first one.
 * `SensorTilt` updates the card on the display's frames, with time-based
@@ -22,8 +23,10 @@ Needs the next `tilt_shine_card` release, for `TiltSource`.
   `TimeoutException`, for browsers that send nothing.
 * `requestMotionPermission()` for Safari on iOS, Wasm-compatible.
 * Motion mode follows screen rotation too.
-* A new `onError` on `SensorTilt` takes effect without restarting;
-  `SensorTiltDriver.onError` can be changed.
+* `SensorTiltDriver.onError` is no longer `final`: assign a new callback at
+  any time. A new `onError` on `SensorTilt` takes effect without
+  restarting the sensors.
+* README: iOS apps need `NSMotionUsageDescription` in `Info.plist`.
 
 ## 0.1.1
 
