@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 /// How device movement is turned into card tilt.
@@ -26,9 +28,13 @@ class SensorTiltConfig {
     this.pauseWhileInteracting = true,
     this.samplingPeriod = const Duration(milliseconds: 20),
     this.autoRotate = true,
+    this.calibrationSamples = 5,
+    this.handoffDuration = const Duration(milliseconds: 300),
+    this.noDataTimeout = const Duration(seconds: 3),
   }) : assert(range > 0),
        assert(smoothing > 0 && smoothing <= 1),
-       assert(motionDecay >= 0);
+       assert(motionDecay >= 0),
+       assert(calibrationSamples >= 1);
 
   /// Which sensor to use and how.
   final SensorTiltMode mode;
@@ -37,8 +43,12 @@ class SensorTiltConfig {
   /// full card tilt.
   final double range;
 
-  /// Low-pass filter strength per reading, from 0 (frozen) to 1 (raw).
+  /// Low-pass filter strength, from 0 (frozen) to 1 (raw): the fraction of
+  /// the way to the sensor's reading the card moves per [samplingPeriod].
   /// Smaller values remove jitter but add lag.
+  ///
+  /// The filter runs on the display's frames and is based on elapsed time,
+  /// so it feels the same at 60 Hz and 120 Hz.
   final double smoothing;
 
   /// In [SensorTiltMode.motion], how quickly the card returns to flat after
@@ -63,7 +73,25 @@ class SensorTiltConfig {
   /// locked to portrait or you remap axes yourself.
   final bool autoRotate;
 
-  /// Returns a copy with the given fields replaced.
+  /// How many readings to average for the neutral position in
+  /// [SensorTiltMode.orientation], after starting or [SensorTiltDriver.calibrate].
+  /// More readings are steadier but take longer: 5 at the default
+  /// [samplingPeriod] is 100 ms.
+  final int calibrationSamples;
+
+  /// How long the card takes to blend from where it is to the sensor's tilt
+  /// when sensors take over again: on start, after the user stops touching
+  /// it (see [pauseWhileInteracting]) and after it is unfrozen.
+  final Duration handoffDuration;
+
+  /// If no reading arrives this long after starting, the driver stops and
+  /// reports a [TimeoutException] through `onError`. Browsers without motion
+  /// sensors, or without permission (see `requestMotionPermission`), send
+  /// no readings and no error. `null` waits forever.
+  final Duration? noDataTimeout;
+
+  /// Returns a copy with the given fields replaced. [clearNoDataTimeout]
+  /// sets [noDataTimeout] to `null`.
   SensorTiltConfig copyWith({
     SensorTiltMode? mode,
     double? range,
@@ -74,6 +102,10 @@ class SensorTiltConfig {
     bool? pauseWhileInteracting,
     Duration? samplingPeriod,
     bool? autoRotate,
+    int? calibrationSamples,
+    Duration? handoffDuration,
+    Duration? noDataTimeout,
+    bool clearNoDataTimeout = false,
   }) {
     return SensorTiltConfig(
       mode: mode ?? this.mode,
@@ -86,6 +118,11 @@ class SensorTiltConfig {
           pauseWhileInteracting ?? this.pauseWhileInteracting,
       samplingPeriod: samplingPeriod ?? this.samplingPeriod,
       autoRotate: autoRotate ?? this.autoRotate,
+      calibrationSamples: calibrationSamples ?? this.calibrationSamples,
+      handoffDuration: handoffDuration ?? this.handoffDuration,
+      noDataTimeout: clearNoDataTimeout
+          ? null
+          : (noDataTimeout ?? this.noDataTimeout),
     );
   }
 
@@ -100,7 +137,10 @@ class SensorTiltConfig {
       other.invertY == invertY &&
       other.pauseWhileInteracting == pauseWhileInteracting &&
       other.samplingPeriod == samplingPeriod &&
-      other.autoRotate == autoRotate;
+      other.autoRotate == autoRotate &&
+      other.calibrationSamples == calibrationSamples &&
+      other.handoffDuration == handoffDuration &&
+      other.noDataTimeout == noDataTimeout;
 
   @override
   int get hashCode => Object.hash(
@@ -113,5 +153,8 @@ class SensorTiltConfig {
     pauseWhileInteracting,
     samplingPeriod,
     autoRotate,
+    calibrationSamples,
+    handoffDuration,
+    noDataTimeout,
   );
 }
