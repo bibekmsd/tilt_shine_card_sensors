@@ -233,17 +233,17 @@ packages:
     dependency: "direct main"
     description:
       name: tilt_shine_card
-      sha256: "305d114763d4d9b84e5cd5a570163073cf885e8d102a1745321c9b4a3d4a11d0"
+      sha256: e714f3105edf0fa0f0bc349210672fda5f81b65aae9e06107c3cf1f107556e5c
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "1.0.0"
   tilt_shine_card_sensors:
     dependency: "direct main"
     description:
       path: ".."
       relative: true
     source: path
-    version: "0.1.1"
+    version: "1.0.0"
   vector_math:
     dependency: transitive
     description:
