@@ -11,8 +11,12 @@ cards by moving the phone: a gyroscope or accelerometer driven 3D tilt with
 holographic and metallic shine, like a real card in your hand.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/bibekmsd/tilt_shine_card_sensors/main/screenshots/phone_tilt.webp" width="300" alt="A card tilting as the phone moves (orientation mode).">
+  <img src="https://raw.githubusercontent.com/bibekmsd/tilt_shine_card_sensors/main/screenshots/sensor_tilt_demo.gif" width="420" alt="A card driven by SensorTilt in orientation mode, from simulated accelerometer readings.">
 </p>
+
+<sub><b>Simulated demo:</b> recorded in a test with generated accelerometer
+readings, not on a real phone. Everything after the readings is the real
+<code>SensorTilt</code> pipeline (calibration, smoothing, range).</sub>
 
 This is a separate package so the core stays dependency-free: only apps that
 want motion control pull in `sensors_plus`.

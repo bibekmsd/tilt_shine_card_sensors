@@ -11,8 +11,8 @@ topics:
   - card
 
 screenshots:
-  - description: "A card tilting as the phone moves (orientation mode)."
-    path: screenshots/phone_tilt.webp
+  - description: "SensorTilt in orientation mode driving a card from simulated accelerometer readings."
+    path: screenshots/sensor_tilt_demo.gif
 
 environment:
   sdk: ^3.8.0

@@ -1,0 +1,30 @@
+name: tilt_shine_card_sensors_media
+description: Renders the README and pub.dev media of tilt_shine_card_sensors.
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+# Uses the sibling checkouts of tilt_shine_card (shared rendering helpers)
+# and tilt_shine_card_export (GIF encoding).
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  tilt_shine_card: any
+  tilt_shine_card_sensors:
+    path: ../..
+  tilt_shine_card_media:
+    path: ../../../tilt_shine_card/tool/media
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+dependency_overrides:
+  tilt_shine_card:
+    path: ../../../tilt_shine_card
+
+flutter:
+  uses-material-design: true
