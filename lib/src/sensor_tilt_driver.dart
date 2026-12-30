@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:meta/meta.dart' show internal;
 import 'package:tilt_shine_card/tilt_shine_card.dart';
 
 import 'sensor_sample.dart';

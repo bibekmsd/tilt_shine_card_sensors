@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
+import 'package:meta/meta.dart' show internal;
 
 import 'device_sensors.dart';
 import 'sensor_sample.dart';
