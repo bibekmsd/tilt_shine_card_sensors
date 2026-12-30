@@ -34,6 +34,8 @@ dependencies:
   tilt_shine_card_sensors:
     path: ../
   tilt_shine_card: ^1.0.0
+  # Read directly by the page that checks a phone's sensors.
+  sensors_plus: ^7.1.1
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

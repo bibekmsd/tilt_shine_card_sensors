@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:tilt_shine_card/tilt_shine_card.dart';
 import 'package:tilt_shine_card_sensors/tilt_shine_card_sensors.dart';
 
+import 'check_page.dart';
+import 'list_page.dart';
+
 void main() => runApp(const SensorsExampleApp());
 
 class SensorsExampleApp extends StatelessWidget {
@@ -17,9 +20,38 @@ class SensorsExampleApp extends StatelessWidget {
         brightness: Brightness.dark,
         scaffoldBackgroundColor: const Color(0xFF0E1012),
       ),
-      home: const SensorsPage(),
+      home: const HomePage(),
     );
   }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: switch (_page) {
+      0 => const SensorsPage(),
+      1 => const ListPage(),
+      _ => const CheckPage(),
+    },
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _page,
+      onDestinationSelected: (i) => setState(() => _page = i),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.style), label: 'Card'),
+        NavigationDestination(icon: Icon(Icons.grid_view), label: 'List'),
+        NavigationDestination(icon: Icon(Icons.speed), label: 'Check'),
+      ],
+    ),
+  );
 }
 
 class SensorsPage extends StatefulWidget {
@@ -32,7 +64,7 @@ class SensorsPage extends StatefulWidget {
 class _SensorsPageState extends State<SensorsPage> {
   final _controller = TiltShineController();
   final _sensorKey = GlobalKey();
-  SensorTiltMode _mode = SensorTiltMode.orientation;
+  SensorTiltConfig _config = const SensorTiltConfig();
   bool _enabled = true;
   String? _error;
 
@@ -62,7 +94,7 @@ class _SensorsPageState extends State<SensorsPage> {
                 key: _sensorKey,
                 controller: _controller,
                 enabled: _enabled,
-                config: SensorTiltConfig(mode: _mode),
+                config: _config,
                 onError: (e) => setState(() {
                   _error =
                       'Motion sensors are not available here. '
@@ -73,7 +105,7 @@ class _SensorsPageState extends State<SensorsPage> {
                   controller: _controller,
                   shine: const ShineConfig.holographic(intensity: 0.55),
                   shadow: const ShadowConfig(),
-                  child: const _DemoCard(),
+                  child: const DemoCard(),
                 ),
               ),
             ),
@@ -101,12 +133,13 @@ class _SensorsPageState extends State<SensorsPage> {
                 icon: Icon(Icons.vibration),
               ),
             ],
-            selected: {_mode},
-            onSelectionChanged: (s) => setState(() => _mode = s.first),
+            selected: {_config.mode},
+            onSelectionChanged: (s) =>
+                setState(() => _config = _config.copyWith(mode: s.first)),
           ),
           const SizedBox(height: 8),
           Text(
-            _mode == SensorTiltMode.orientation
+            _config.mode == SensorTiltMode.orientation
                 ? 'The card follows how you hold the phone.'
                 : 'The card swings when you move the phone, then settles.',
             textAlign: TextAlign.center,
@@ -121,10 +154,43 @@ class _SensorsPageState extends State<SensorsPage> {
               if (v) _error = null;
             }),
           ),
+          SwitchListTile(
+            title: const Text('Fusion'),
+            subtitle: const Text('Ignore shaking, with the gyroscope'),
+            value: _config.fusion,
+            onChanged: _config.mode == SensorTiltMode.motion
+                ? null
+                : (v) => setState(
+                    () => _config = _config.copyWith(
+                      fusion: v,
+                      smoothing: v ? 0.5 : 0.2,
+                    ),
+                  ),
+          ),
+          SwitchListTile(
+            title: const Text('Save power'),
+            subtitle: const Text('Read less often while the phone is still'),
+            value: _config.sampling == SensorSampling.adaptive,
+            onChanged: (v) => setState(
+              () => _config = _config.copyWith(
+                sampling: v ? SensorSampling.adaptive : SensorSampling.standard,
+              ),
+            ),
+          ),
+          ListTile(
+            title: Text('Dead zone ${_config.deadZone.round()}°'),
+            subtitle: Slider(
+              value: _config.deadZone,
+              max: 10,
+              divisions: 10,
+              onChanged: (v) =>
+                  setState(() => _config = _config.copyWith(deadZone: v)),
+            ),
+          ),
           ListTile(
             title: const Text('Set current position as flat'),
             trailing: const Icon(Icons.center_focus_strong),
-            enabled: _enabled && _mode == SensorTiltMode.orientation,
+            enabled: _enabled && _config.mode == SensorTiltMode.orientation,
             onTap: _calibrate,
           ),
           ListenableBuilder(
@@ -146,8 +212,8 @@ class _SensorsPageState extends State<SensorsPage> {
   }
 }
 
-class _DemoCard extends StatelessWidget {
-  const _DemoCard();
+class DemoCard extends StatelessWidget {
+  const DemoCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +225,8 @@ class _DemoCard extends StatelessWidget {
           colors: [Color(0xFF2A1B5C), Color(0xFF5B6CD8), Color(0xFFC7B7E8)],
         ),
       ),
-      child: Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

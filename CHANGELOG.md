@@ -1,3 +1,32 @@
+## 1.1.0 - Unreleased
+
+No breaking changes.
+
+### New
+
+* `SensorTiltConfig.fusion`: combines the gyroscope with the accelerometer
+  in orientation mode, so that walking or shaking does not move the card.
+  Uses the accelerometer alone on phones without a gyroscope.
+* `deadZone`: keeps the card flat near the neutral position, and grows
+  evenly from there. `jitterZone`: ignores small wobbles at any angle.
+* `SensorTiltScope`, `SensorTiltSource` and `SensorTiltDriver.shared`: any
+  number of cards share the sensors, the calibration and the settings.
+  `SensorTiltSource.retry()` tries again for all of them after an error.
+* `sampling`: `SensorSampling.adaptive` reads the sensors less often while
+  the phone is still, and `lowPower` also while it moves.
+* The example has a page of cards that share the sensors, and one that
+  measures a phone's sensors.
+
+### Changed
+
+* Sensors stop while a card cannot be seen, for example because it was
+  scrolled away. Set `pauseOffscreen: false` for the old behaviour.
+
+### Fixed
+
+* Several cards with different `samplingPeriod`s no longer change each
+  other's rate: the sensor runs at the fastest one asked for.
+
 ## 1.0.0 - 2026-12-23
 
 First stable release. Includes the unpublished 0.1.1.

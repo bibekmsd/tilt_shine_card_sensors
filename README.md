@@ -70,6 +70,11 @@ SensorTilt(
     calibrationSamples: 5,       // readings averaged for "flat"
     handoffDuration: Duration(milliseconds: 300),
     noDataTimeout: Duration(seconds: 3), // null waits forever
+    fusion: false,               // add the gyroscope, to ignore shaking
+    deadZone: 0,                 // degrees around flat without tilt
+    jitterZone: 0,               // degrees of wobble to ignore anywhere
+    sampling: SensorSampling.standard, // or adaptive, lowPower
+    pauseOffscreen: true,        // stop for cards that cannot be seen
   ),
   enabled: true,
   onError: (e) => debugPrint('No motion sensors: $e'),
@@ -92,8 +97,10 @@ SensorTilt(
   the card blends back to the sensor tilt over `handoffDuration` (300 ms)
   instead of jumping.
 - **Lifecycle and visibility:** sensors stop while the app is in the
-  background and while the card's route or tab is inactive (`TickerMode`
-  off), and start again afterwards.
+  background, while the card's route or tab is inactive (`TickerMode` off)
+  and while the card cannot be seen, for example because it was scrolled
+  away. They start again afterwards. A card that is only covered by another
+  widget counts as visible.
 - **Screen rotation:** with `autoRotate` (on by default) the axes follow the
   screen in landscape, on phones and on tablets whose natural orientation is
   landscape, in both modes. Which way the phone is turned is read from
@@ -103,6 +110,65 @@ SensorTilt(
   sensors stay off. They are not retried on every return to the app. Turn
   `enabled` off and on, or call `SensorTilt.maybeOf(context)?.start()`, to
   try again.
+
+### Shaky hands and walking
+
+An accelerometer feels every step as well as gravity. Three settings help:
+
+- **`fusion: true`** lets the gyroscope follow the phone's turns and uses
+  gravity only to correct it over time. Readings are then clean enough for
+  less smoothing, so the card also follows more directly:
+  `SensorTiltConfig(fusion: true, smoothing: 0.5)`. In a simulation of a
+  phone shaken at 0.3 g, the average error was 1° with fusion and
+  `smoothing: 1`, and 5° without fusion at the default smoothing. It is for
+  orientation mode, needs more power, and falls back to the accelerometer
+  on phones without a gyroscope.
+- **`deadZone`** keeps the card flat until the phone is turned by that many
+  degrees. From there the tilt grows evenly, without a jump, and is still
+  full at `range`.
+- **`jitterZone`** ignores wobbles of that many degrees in any position, so
+  the card rests, and nothing is redrawn, while the phone is held still.
+  0.5 to 1 is usually enough. Orientation mode only.
+
+### Several cards
+
+Put a `SensorTiltScope` above them. They share one neutral position and one
+set of calculations, so they move together, also those scrolled into view
+later:
+
+```dart
+SensorTiltScope(
+  config: const SensorTiltConfig(range: 20),
+  child: ListView(
+    children: [
+      for (final card in cards)
+        SensorTilt(controller: card.controller, child: card.widget),
+    ],
+  ),
+)
+```
+
+Leave out `config` on the cards: one with its own settings reads the sensors
+separately. `SensorTiltScope.maybeOf(context)` has `calibrate()` and
+`retry()` for all cards.
+
+Without a scope, cards still share the phone's sensors, which run at the
+shortest `samplingPeriod` any of them asks for.
+
+### Saving power
+
+| `sampling` | While the phone moves | After 2 seconds still |
+| --- | --- | --- |
+| `standard` (default) | Every `samplingPeriod` (20 ms) | The same |
+| `adaptive` | Every `samplingPeriod` | 5 a second, and no gyroscope with `fusion` |
+| `lowPower` | A third as often | Like `adaptive` |
+
+The card moves on every frame in all of them. When a still phone starts to
+move, the card can react up to 0.2 seconds late. Browsers do not change the
+rate, so there it only turns the gyroscope off. The effect on battery life
+has not been measured.
+
+### Without widgets
 
 For full control, use `SensorTiltDriver` directly:
 
@@ -114,6 +180,9 @@ final driver = SensorTiltDriver(controller: controller, vsync: this)..start();
 // ...
 driver.dispose();
 ```
+
+For several cards, give one `SensorTiltSource` to a
+`SensorTiltDriver.shared` for each.
 
 ## Platform setup
 
@@ -161,8 +230,14 @@ cd example
 flutter run   # on a real phone; simulators have no motion sensors
 ```
 
-Tested with simulated sensor readings; please report how it feels on your
-devices.
+The **Check** page measures your phone: how often the sensors really
+deliver, their noise and the gyroscope's drift. It also shows the angle with
+and without fusion, to compare while you move the phone.
+
+The automated tests use simulated sensor readings, and the accuracy and
+power saving have not been measured on real phones yet. If you run the
+Check page on yours, please
+[share the result](https://github.com/bibekmsd/tilt_shine_card_sensors/issues).
 
 ## Related packages
 

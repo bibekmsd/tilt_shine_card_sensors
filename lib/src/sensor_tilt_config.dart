@@ -14,7 +14,25 @@ enum SensorTiltMode {
   motion,
 }
 
-/// Configuration for [SensorTilt] and [SensorTiltDriver].
+/// How hard the sensors work.
+enum SensorSampling {
+  /// A reading every [SensorTiltConfig.samplingPeriod], always.
+  standard,
+
+  /// Like [standard] while the phone moves. After it has been still for 2
+  /// seconds, five readings a second, and none from the gyroscope with
+  /// [SensorTiltConfig.fusion]. The first movement after that can show up to
+  /// 0.2 seconds late.
+  adaptive,
+
+  /// Like [adaptive], with a third of the readings while the phone moves.
+  /// The card still moves on every frame, but follows quick movements less
+  /// closely.
+  lowPower,
+}
+
+/// Configuration for [SensorTilt], [SensorTiltScope] and
+/// [SensorTiltDriver].
 @immutable
 class SensorTiltConfig {
   /// Creates a sensor configuration.
@@ -31,10 +49,17 @@ class SensorTiltConfig {
     this.calibrationSamples = 5,
     this.handoffDuration = const Duration(milliseconds: 300),
     this.noDataTimeout = const Duration(seconds: 3),
+    this.fusion = false,
+    this.deadZone = 0,
+    this.jitterZone = 0,
+    this.sampling = SensorSampling.standard,
+    this.pauseOffscreen = true,
   }) : assert(range > 0),
        assert(smoothing > 0 && smoothing <= 1),
        assert(motionDecay >= 0),
-       assert(calibrationSamples >= 1);
+       assert(calibrationSamples >= 1),
+       assert(deadZone >= 0 && deadZone < range),
+       assert(jitterZone >= 0);
 
   /// Which sensor to use and how.
   final SensorTiltMode mode;
@@ -64,7 +89,9 @@ class SensorTiltConfig {
   /// Ignore sensors while the user touches or hovers the card, so touch wins.
   final bool pauseWhileInteracting;
 
-  /// How often the platform should deliver readings.
+  /// How often the platform should deliver readings while the phone moves.
+  /// [sampling] can lower this. If other cards need readings more often,
+  /// this one gets them too.
   final Duration samplingPeriod;
 
   /// Whether [SensorTilt] follows the screen orientation. Sensor axes are
@@ -90,6 +117,40 @@ class SensorTiltConfig {
   /// no readings and no error. `null` waits forever.
   final Duration? noDataTimeout;
 
+  /// In [SensorTiltMode.orientation], combines the gyroscope with the
+  /// accelerometer.
+  ///
+  /// The accelerometer feels every push as well as gravity, so on its own a
+  /// step or a shake moves the card. With fusion the gyroscope follows the
+  /// phone's turns and gravity only corrects it over time, so the card
+  /// ignores shaking. As the readings are cleaner, [smoothing] can be
+  /// raised, for example to 0.5, to make the card follow more directly.
+  ///
+  /// Costs more power, as the gyroscope runs too; see [sampling]. Without a
+  /// gyroscope the accelerometer is used alone. Not used in
+  /// [SensorTiltMode.motion].
+  final bool fusion;
+
+  /// Degrees the phone can be turned away from its neutral position before
+  /// the card leaves flat. From there the tilt grows evenly and still
+  /// reaches its maximum at [range]. Must be less than [range].
+  final double deadZone;
+
+  /// Degrees the phone can wobble around the way it is held, in any
+  /// position, without moving the card. Hides shaky hands, and saves power,
+  /// as nothing is redrawn. The card then trails the phone by this much; 0.5
+  /// to 1 is usually enough. Only in [SensorTiltMode.orientation].
+  final double jitterZone;
+
+  /// Whether to save power by reading the sensors less often. Browsers keep
+  /// the rate they started with, so there it only turns the gyroscope off.
+  final SensorSampling sampling;
+
+  /// Whether [SensorTilt] stops the sensors for a card that cannot be seen,
+  /// for example because it was scrolled away. Cards in inactive routes and
+  /// tabs always stop.
+  final bool pauseOffscreen;
+
   /// Returns a copy with the given fields replaced. [clearNoDataTimeout]
   /// sets [noDataTimeout] to `null`.
   SensorTiltConfig copyWith({
@@ -106,6 +167,11 @@ class SensorTiltConfig {
     Duration? handoffDuration,
     Duration? noDataTimeout,
     bool clearNoDataTimeout = false,
+    bool? fusion,
+    double? deadZone,
+    double? jitterZone,
+    SensorSampling? sampling,
+    bool? pauseOffscreen,
   }) {
     return SensorTiltConfig(
       mode: mode ?? this.mode,
@@ -123,6 +189,11 @@ class SensorTiltConfig {
       noDataTimeout: clearNoDataTimeout
           ? null
           : (noDataTimeout ?? this.noDataTimeout),
+      fusion: fusion ?? this.fusion,
+      deadZone: deadZone ?? this.deadZone,
+      jitterZone: jitterZone ?? this.jitterZone,
+      sampling: sampling ?? this.sampling,
+      pauseOffscreen: pauseOffscreen ?? this.pauseOffscreen,
     );
   }
 
@@ -140,7 +211,12 @@ class SensorTiltConfig {
       other.autoRotate == autoRotate &&
       other.calibrationSamples == calibrationSamples &&
       other.handoffDuration == handoffDuration &&
-      other.noDataTimeout == noDataTimeout;
+      other.noDataTimeout == noDataTimeout &&
+      other.fusion == fusion &&
+      other.deadZone == deadZone &&
+      other.jitterZone == jitterZone &&
+      other.sampling == sampling &&
+      other.pauseOffscreen == pauseOffscreen;
 
   @override
   int get hashCode => Object.hash(
@@ -156,5 +232,10 @@ class SensorTiltConfig {
     calibrationSamples,
     handoffDuration,
     noDataTimeout,
+    fusion,
+    deadZone,
+    jitterZone,
+    sampling,
+    pauseOffscreen,
   );
 }
